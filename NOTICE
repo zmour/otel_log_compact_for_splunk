@@ -1,0 +1,5 @@
+OTel Log Compact for Splunk
+Copyright 2026 zmour
+
+This product bundles the Splunk Enterprise SDK for Python (splunklib) 2.1.1,
+lib/splunklib, licensed under the Apache License, Version 2.0.

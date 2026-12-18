@@ -1,0 +1,86 @@
+<form version="1.1" theme="light">
+  <label>OTel Log Compact - Overview</label>
+  <description>Volume saved by logcompact encoding, encoding rate and missing templates.</description>
+  <fieldset submitButton="false">
+    <input type="text" token="idx">
+      <label>Event index</label>
+      <default>*</default>
+    </input>
+    <input type="time" token="tr">
+      <label>Time range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>Gain (dictionary included)</title>
+      <single>
+        <search>
+          <query>index=$idx$ NOT `logcompact_dict_index` | logcompact
+| stats sum(eval(coalesce(logcompact_original_bytes, len(_raw)))) as original sum(eval(coalesce(logcompact_encoded_bytes, len(_raw)))) as sent
+| appendcols [search `logcompact_dict_index` | stats sum(eval(len(_raw))) as dictionary]
+| eval gain_pct=round(100 * (1 - (sent + coalesce(dictionary, 0)) / original), 1)
+| fields gain_pct</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="unit">%</option>
+        <option name="underLabel">bytes saved</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Encoding rate</title>
+      <single>
+        <search>
+          <query>index=$idx$ NOT `logcompact_dict_index` | logcompact
+| stats count(eval(logcompact_status="decoded")) as encoded count as total
+| eval rate_pct=round(100 * encoded / total, 1) | fields rate_pct</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="unit">%</option>
+        <option name="underLabel">events encoded</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Events with a missing template</title>
+      <single>
+        <search>
+          <query>index=$idx$ NOT `logcompact_dict_index` "@lc1" | logcompact | where logcompact_status="missing_template" | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="rangeColors">["0x53a051","0xdc4e41"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Status by sourcetype</title>
+      <chart>
+        <search>
+          <query>index=$idx$ NOT `logcompact_dict_index` | logcompact | chart count over sourcetype by logcompact_status</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Missing templates</title>
+      <table>
+        <search>
+          <query>index=$idx$ NOT `logcompact_dict_index` "@lc1" | logcompact | where logcompact_status="missing_template" | stats count latest(_time) as last_seen by logcompact_template_id | convert ctime(last_seen) | sort - count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>
