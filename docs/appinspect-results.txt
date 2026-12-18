@@ -1,0 +1,11 @@
+splunk-appinspect 4.4.1, --mode precert, package otel_log_compact_for_splunk-1.0.0.tgz, 2026-12-18
+
+[default tags] {'error': 0, 'failure': 0, 'future_failure': 0, 'skipped': 0, 'not_applicable': 135, 'warning': 3, 'success': 116}
+  warning: check_for_python_script_existence: 29 Python files found. Update these Python scripts to be cross-compatible with Python 2 and 3 for Splunk Enterprise 8.0. See https://docs.splunk.com/D
+  warning: check_collections_conf: App contains collections.conf. No action required. File: default/collections.conf
+  warning: check_python_sdk_version: Detected an outdated version of the Splunk SDK for Python (2.1.1). Upgrade to 3.0.0 or later. File: lib/splunklib/__init__.py Line Number: 35
+
+[cloud tags] {'error': 0, 'failure': 0, 'future_failure': 0, 'skipped': 0, 'not_applicable': 133, 'warning': 3, 'success': 112}
+  warning: check_for_python_script_existence: 29 Python files found. Update these Python scripts to be cross-compatible with Python 2 and 3 for Splunk Enterprise 8.0. See https://docs.splunk.com/D
+  warning: check_collections_conf: App contains collections.conf. No action required. File: default/collections.conf
+  warning: check_python_sdk_version: Detected an outdated version of the Splunk SDK for Python (2.1.1). Upgrade to 3.0.0 or later. File: lib/splunklib/__init__.py Line Number: 35

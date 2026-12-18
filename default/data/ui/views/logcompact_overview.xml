@@ -20,7 +20,7 @@
       <single>
         <search>
           <query>index=$idx$ NOT `logcompact_dict_index` | logcompact
-| stats sum(eval(coalesce(logcompact_original_bytes, len(_raw)))) as original sum(eval(coalesce(logcompact_encoded_bytes, len(_raw)))) as sent
+| stats sum(logcompact_original_bytes) as original sum(logcompact_encoded_bytes) as sent
 | appendcols [search `logcompact_dict_index` | stats sum(eval(len(_raw))) as dictionary]
 | eval gain_pct=round(100 * (1 - (sent + coalesce(dictionary, 0)) / original), 1)
 | fields gain_pct</query>

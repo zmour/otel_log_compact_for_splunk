@@ -6,7 +6,8 @@ encoded by the OpenTelemetry logcompact processor.
 
 Adds logcompact_status (decoded, escaped, missing_template, invalid,
 not_encoded), logcompact_template_id, logcompact_original_bytes and
-logcompact_encoded_bytes. Events whose template is missing are left intact.
+logcompact_encoded_bytes (bytes as stored; original bytes are empty when the
+template is missing). Events whose template is missing are left intact.
 """
 import json
 import os
@@ -51,14 +52,15 @@ class LogCompactCommand(StreamingCommand):
         for record in batch:
             raw = record.get("_raw", "")
             body, status = codec.decode(raw, self._templates.get)
+            # Every record carries every field: splunklib takes the output
+            # columns of a chunk from its first record.
+            sent = len(raw.encode("utf-8"))
+            known = status in (codec.DECODED, codec.ESCAPED, codec.NOT_ENCODED)
             record["logcompact_status"] = status
-            tid = codec.encoded_id(raw)
-            if tid:
-                record["logcompact_template_id"] = tid
-            if status in (codec.DECODED, codec.ESCAPED):
-                record["logcompact_original_bytes"] = len(body.encode("utf-8"))
-                record["logcompact_encoded_bytes"] = len(raw.encode("utf-8"))
-                record["_raw"] = body
+            record["logcompact_template_id"] = codec.encoded_id(raw) or ""
+            record["logcompact_original_bytes"] = len(body.encode("utf-8")) if known else ""
+            record["logcompact_encoded_bytes"] = sent
+            record["_raw"] = body
             yield record
 
     def stream(self, records):
