@@ -114,8 +114,8 @@ pip install -r tools/requirements.txt && python tools/make_icons.py   # regenera
 ```
 
 `tools/` and `tests/` are not part of the package.
-[`ci/github-actions-ci.yml`](ci/github-actions-ci.yml) runs the tests, the packaging
-and AppInspect; it is not active yet: move it to `.github/workflows/` to enable it.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests, the packaging
+and AppInspect.
 
 ## License
 
