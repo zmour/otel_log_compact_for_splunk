@@ -101,6 +101,14 @@ application logs, 49.5 % on JSON, 29.4 % on syslog, 24.1 % on Windows Security
 text, 0.0 % on high-cardinality text; details in the
 [processor repository](https://github.com/zmour/otel-logcompact-processor#measured-results).
 
+## Before you use it for security data
+
+`_raw` stays encoded in the index until `| logcompact` runs. Anything that reads
+`_raw` before that command sees the encoded text: search-time field extractions,
+CIM mappings, accelerated data models and Enterprise Security correlation
+searches. This has not been tested with Enterprise Security. Prefer high-volume
+logs that no detection depends on, and keep detection sources unencoded.
+
 ## Notes
 
 - Python command for Python 3.9 and 3.13 (`python.required = 3.9,3.13`). It bundles the Splunk SDK for Python 2.1.1 (Apache-2.0) in `lib/`; AppInspect warns that 3.x exists, but 3.x requires Python 3.13.
